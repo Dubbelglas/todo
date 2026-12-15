@@ -334,6 +334,14 @@ h1 {
     min-height: 100px;
 }
 
+@media (pointer: coarse) {
+    #todo-description {
+        -webkit-user-select: none;
+        user-select: none;
+        -webkit-touch-callout: none;
+    }
+}
+
 .todo-form input::placeholder,
 .todo-form textarea::placeholder {
     color: var(--text-soft);

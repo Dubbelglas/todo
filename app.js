@@ -244,6 +244,42 @@
         }
     }, true);
 
+    let descriptionLongPressTimer = null;
+    let descriptionLongPressPointer = null;
+    const descriptionLongPressDelay = 500;
+    const cancelDescriptionLongPress = () => {
+        window.clearTimeout(descriptionLongPressTimer);
+        descriptionLongPressTimer = null;
+        descriptionLongPressPointer = null;
+    };
+
+    descriptionInput.addEventListener('pointerdown', (event) => {
+        if (event.pointerType === 'mouse' || !descriptionInput.value) return;
+        cancelDescriptionLongPress();
+        descriptionLongPressPointer = { id: event.pointerId, x: event.clientX, y: event.clientY };
+        descriptionLongPressTimer = window.setTimeout(async () => {
+            try {
+                await navigator.clipboard.writeText(descriptionInput.value);
+                showConfirmation('copied');
+            } catch (error) {
+                showConfirmation('Unable to copy description');
+            }
+            cancelDescriptionLongPress();
+        }, descriptionLongPressDelay);
+    });
+    descriptionInput.addEventListener('pointermove', (event) => {
+        if (!descriptionLongPressPointer || event.pointerId !== descriptionLongPressPointer.id) return;
+        if (Math.hypot(event.clientX - descriptionLongPressPointer.x, event.clientY - descriptionLongPressPointer.y) > 10) {
+            cancelDescriptionLongPress();
+        }
+    });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach((eventName) => {
+        descriptionInput.addEventListener(eventName, cancelDescriptionLongPress);
+    });
+    descriptionInput.addEventListener('contextmenu', (event) => {
+        if (descriptionLongPressPointer) event.preventDefault();
+    });
+
     function updateNewCategoryVisibility() {
         const showNewCategory = categorySelect.value === '__new__';
         newCategoryWrap.classList.toggle('hidden', !showNewCategory);
